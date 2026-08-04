@@ -303,6 +303,9 @@
     border-radius:18px 18px 0 0;
     padding:20px;
     border-top:1px solid var(--line);
+    max-height:90vh;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
   }
   .sheet h3{
     font-family:var(--font-display);
@@ -1431,6 +1434,62 @@ applyBg(localStorage.getItem(BG_KEY) || 'default');
 })();
 render();
 recuperarDesdeIdbSiHaceFalta();
+
+/* ===================== FIX TECLADO TAPA MODAL ===================== */
+/* En móvil, el teclado virtual reduce el área visible pero no el viewport
+   fijo, así que un overlay "position:fixed; inset:0" queda parcialmente
+   oculto tras el teclado. Usamos visualViewport para anclar el overlay
+   a la zona realmente visible mientras el teclado está abierto. */
+(function(){
+  const vv = window.visualViewport;
+  if (!vv) return; // navegador sin soporte: se queda el comportamiento normal
+
+  const overlays = () => Array.from(document.querySelectorAll('.overlay'));
+
+  function ajustarOverlays(){
+    const abiertos = overlays().filter(o => o.classList.contains('show'));
+    if (abiertos.length === 0) return;
+
+    // Altura visible real (descuenta el teclado) y desplazamiento superior
+    const alturaVisible = vv.height;
+    const offsetTop = vv.offsetTop;
+
+    abiertos.forEach(o => {
+      o.style.height = alturaVisible + 'px';
+      o.style.top = offsetTop + 'px';
+      o.style.left = '0px';
+      o.style.right = '';
+      o.style.bottom = '';
+
+      const sheet = o.querySelector('.sheet');
+      if (sheet){
+        sheet.style.maxHeight = (alturaVisible * 0.9) + 'px';
+      }
+    });
+  }
+
+  vv.addEventListener('resize', ajustarOverlays);
+  vv.addEventListener('scroll', ajustarOverlays);
+
+  // También al mostrar un overlay (por si el teclado ya estaba abierto)
+  const mo = new MutationObserver(ajustarOverlays);
+  overlays().forEach(o => mo.observe(o, { attributes:true, attributeFilter:['class'] }));
+
+  // Al enfocar un input/select dentro de un overlay, el teclado tarda
+  // un poco en desplegarse: reajustamos con un pequeño retraso.
+  document.addEventListener('focusin', (e) => {
+    if (e.target.closest && e.target.closest('.overlay')){
+      setTimeout(ajustarOverlays, 50);
+      setTimeout(ajustarOverlays, 300);
+    }
+  });
+
+  document.addEventListener('focusout', (e) => {
+    if (e.target.closest && e.target.closest('.overlay')){
+      setTimeout(ajustarOverlays, 300);
+    }
+  });
+})();
 </script>
 
 </body>
