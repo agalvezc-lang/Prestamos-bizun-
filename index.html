@@ -1384,29 +1384,9 @@ document.getElementById('overlayColor').addEventListener('click', e => {
 
 /* ===================== SERVICE WORKER (PWA) ===================== */
 if ('serviceWorker' in navigator) {
-  const swCode = `
-    const CACHE_NAME = 'prestamo-bizum-v3';
-    const urlsToCache = ['./'];
-    self.addEventListener('install', event => {
-      event.waitUntil(
-        caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
-      );
-      self.skipWaiting();
-    });
-    self.addEventListener('activate', event => {
-      event.waitUntil(self.clients.claim());
-    });
-    self.addEventListener('fetch', event => {
-      event.respondWith(
-        caches.match(event.request).then(response => {
-          return response || fetch(event.request);
-        })
-      );
-    });
-  `;
-  const swBlob = new Blob([swCode], { type: 'application/javascript' });
-  const swUrl = URL.createObjectURL(swBlob);
-  navigator.serviceWorker.register(swUrl).catch(() => {});
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }
 
 /* ===================== SALIR ===================== */

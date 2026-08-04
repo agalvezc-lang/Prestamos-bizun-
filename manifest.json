@@ -5,6 +5,8 @@
   "start_url": ".",
   "id": ".",
   "display": "standalone",
+  "orientation": "portrait-primary",
+  "categories": ["finance", "utilities"],
   "background_color": "#101014",
   "theme_color": "#101014",
   "icons": [
@@ -19,6 +21,15 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot-1.png",
+      "sizes": "1279x2350",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Pantalla principal de Préstamo Bizum"
     }
   ]
 }
